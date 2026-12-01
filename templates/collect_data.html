@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Behavior Capture Demo</title>
+  <script>
+    let keystrokeCount = 0, lastKey = Date.now();
+    let lastX = 0, lastY = 0, totalDist = 0;
+    let lastTime = Date.now();
+
+    document.addEventListener("keydown", () => {
+      const now = Date.now();
+      const diff = now - lastKey;
+      lastKey = now;
+      keystrokeCount += 1;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      const dx = e.pageX - lastX;
+      const dy = e.pageY - lastY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      totalDist += dist;
+      lastX = e.pageX;
+      lastY = e.pageY;
+      lastTime = Date.now();
+    });
+
+    function sendData() {
+      const data = {
+        keystroke_speed: keystrokeCount,
+        mouse_speed: totalDist / 15,
+        active_window: document.title
+      };
+
+      fetch("/collect/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      }).then(r => r.json()).then(d => {
+        console.log("Sent:", d);
+      });
+
+      keystrokeCount = 0;
+      totalDist = 0;
+    }
+
+    setInterval(sendData, 15000); // every 15 sec
+  </script>
+</head>
+<body>
+  <h1>Behavior Capture Demo</h1>
+  <p>Move your mouse and type. Every 15 s data is sent to the server.</p>
+  <a href="/dashboard/">Go to Dashboard</a>
+</body>
+</html>

@@ -1,0 +1,465 @@
+{% include 'admin_header.html' %}
+{% load tz %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Employee</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background: radial-gradient(circle at top left, #1b5cff, #020617 55%, #000000 90%);
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 280px;
+            padding: 30px 5% 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(59,130,246,0.3);
+            width: 100%;
+            max-width: 1400px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            background: linear-gradient(120deg, #22d3ee, #6366f1, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: #cbd5f5;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ===== FORM CARD ===== */
+        .form-card {
+            background: radial-gradient(circle at top, rgba(59,130,246,0.15), rgba(15,23,42,0.98));
+            border: 1px solid rgba(55,65,81,0.9);
+            border-radius: 20px;
+            padding: 30px 35px;
+            box-shadow: 0 0 25px rgba(15,23,42,0.95);
+        }
+
+        .form-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-card h2::before {
+            content: "✏️";
+            font-size: 1.1rem;
+        }
+
+        /* ===== MESSAGES ===== */
+        .messages {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .message.success {
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(34,197,94,0.7);
+            color: #bbf7d0;
+        }
+
+        .message.success::before {
+            content: "✓";
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .message.error {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.7);
+            color: #fecaca;
+        }
+
+        .message.error::before {
+            content: "✗";
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* ===== CURRENT IMAGE SECTION ===== */
+        .current-image-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(15,23,42,0.6);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .current-image-section h4 {
+            color: #38bdf8;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .emp-img {
+            height: 120px;
+            width: 120px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid rgba(59,130,246,0.5);
+            box-shadow: 0 0 15px rgba(59,130,246,0.4);
+            display: inline-block;
+        }
+
+        /* ===== FORM LAYOUT ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #cbd5f5;
+        }
+
+        input[type=text],
+        input[type=password],
+        input[type=email],
+        input[type=date],
+        input[type=file],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(55,65,81,0.9);
+            border-radius: 10px;
+            background: rgba(15,23,42,0.7);
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            font-family: "Poppins", sans-serif;
+            transition: all 0.25s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+            background: rgba(15,23,42,0.9);
+            box-shadow: 0 0 14px rgba(56,189,248,0.5);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        input[type=file] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        input[type=file]::file-selector-button {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: "Poppins", sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-right: 12px;
+        }
+
+        input[type=file]::file-selector-button:hover {
+            transform: translateY(-1px);
+        }
+
+        /* ===== BUTTONS ===== */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button[type=submit] {
+            flex: 1;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #22d3ee, #0ea5e9, #6366f1);
+            color: #020617;
+            border: none;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 0 16px rgba(59,130,246,0.95);
+            font-family: "Poppins", sans-serif;
+        }
+
+        button[type=submit]:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 0 22px rgba(59,130,246,1);
+        }
+
+        button[type=submit]:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(55,65,81,0.6);
+            color: #e5e7eb;
+            border: 1px solid rgba(75,85,99,0.9);
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: "Poppins", sans-serif;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(75,85,99,0.8);
+            transform: translateY(-1px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 960px) {
+            .main-content {
+                margin-left: 220px;
+                padding: 20px 3%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px 16px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .emp-img {
+                height: 100px;
+                width: 100px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1 class="page-title">Edit Employee</h1>
+        <p class="page-subtitle">Update employee information and profile details</p>
+    </div>
+
+    <div class="container">
+        <!-- MESSAGES -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {% if message.tags %}{{ message.tags }}{% else %}success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- EDIT EMPLOYEE FORM -->
+        <div class="form-card">
+            <h2>Update Employee Details</h2>
+
+            <!-- CURRENT IMAGE -->
+            {% if employee.image %}
+            <div class="current-image-section">
+                <h4>Current Profile Picture</h4>
+                <img src="{{ employee.image.url }}" class="emp-img" alt="{{ employee.first_name }}">
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username *</label>
+                        <input type="text" id="username" name="username" value="{{ employee.USER.username }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" name="email" value="{{ employee.email }}" placeholder="Enter email address">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone</label>
+                        <input type="text" id="phone" name="phone" value="{{ employee.phone }}" placeholder="Enter phone number">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="first_name">First Name *</label>
+                        <input type="text" id="first_name" name="first_name" value="{{ employee.first_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="last_name">Last Name *</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ employee.last_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="dob">Date of Birth</label>
+                        <input type="date" id="dob" name="dob" value="{{ employee.dob|date:'Y-m-d' }}">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="department">Department</label>
+                        <input type="text" id="department" name="department" value="{{ employee.department }}" placeholder="Enter department">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="designation">Designation</label>
+                        <input type="text" id="designation" name="designation" value="{{ employee.designation }}" placeholder="Enter designation">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="gender">Gender</label>
+                        <select id="gender" name="gender">
+                            <option value="">Select Gender</option>
+                            <option value="Male" {% if employee.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if employee.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if employee.gender == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label" for="address">Address</label>
+                    <textarea id="address" name="address" placeholder="Enter full address">{{ employee.address }}</textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="system">Assigned System *</label>
+                        <select id="system" name="system" required>
+                            <option value="">Select System</option>
+                            {% for system in systems %}
+                            <option value="{{ system.id }}" {% if system.id == employee.SYSTEM.id %}selected{% endif %}>
+                                {{ system.system_name }} ({{ system.system_ip }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label" for="image">Update Profile Picture</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                        <small style="color: #9ca3af; font-size: 0.8rem;">Leave empty to keep current image</small>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <a href="{% url 'admin_manage_employee' %}" class="btn-cancel">Cancel</a>
+                    <button type="submit">Update Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+

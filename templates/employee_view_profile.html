@@ -1,0 +1,99 @@
+{% include 'employee_header.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; }
+        .profile-container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .profile-header img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #28a745;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        table td.label {
+            font-weight: bold;
+            width: 30%;
+        }
+    </style>
+</head>
+<body>
+<div class="profile-container">
+    <div class="profile-header">
+        <h2>My Profile</h2>
+        {% if employee.image %}
+            <img src="{{ employee.image.url }}" alt="Profile Image">
+        {% else %}
+           <h6>no image </h6>
+        {% endif %}
+    </div>
+
+    {% if employee %}
+    <table>
+        <tr>
+            <td class="label">First Name</td>
+            <td>{{ employee.first_name }}</td>
+        </tr>
+        <tr>
+            <td class="label">Last Name</td>
+            <td>{{ employee.last_name }}</td>
+        </tr>
+        <tr>
+            <td class="label">Department</td>
+            <td>{{ employee.department }}</td>
+        </tr>
+        <tr>
+            <td class="label">Designation</td>
+            <td>{{ employee.designation }}</td>
+        </tr>
+        <tr>
+            <td class="label">Phone</td>
+            <td>{{ employee.phone }}</td>
+        </tr>
+        <tr>
+            <td class="label">Email</td>
+            <td>{{ employee.email }}</td>
+        </tr>
+        <tr>
+            <td class="label">Address</td>
+            <td>{{ employee.address }}</td>
+        </tr>
+        <tr>
+            <td class="label">Date of Birth</td>
+            <td>{{ employee.dob }}</td>
+        </tr>
+        <tr>
+            <td class="label">Gender</td>
+            <td>{{ employee.gender }}</td>
+        </tr>
+    </table>
+    {% else %}
+        <p>No profile data available.</p>
+    {% endif %}
+</div>
+</body>
+</html>
+{% include 'footer.html' %}

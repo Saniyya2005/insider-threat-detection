@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== HEADER NAVBAR ===== */
+        .employee-header {
+            background: linear-gradient(135deg, rgba(15,23,42,0.98), rgba(0,0,0,0.96));
+            backdrop-filter: blur(18px);
+            border-bottom: 2px solid rgba(59,130,246,0.5);
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .navbar-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #22d3ee, #6366f1, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-logo::before {
+            content: "🔐";
+            font-size: 1.3rem;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar-link {
+            text-decoration: none;
+            color: #e5e7eb;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 999px;
+            transition: all 0.25s;
+            font-family: "Poppins", sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-link:hover {
+            background: rgba(59,130,246,0.2);
+            color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .navbar-link.home-link {
+            background: linear-gradient(135deg, rgba(59,130,246,0.3), rgba(99,102,241,0.3));
+            border: 1px solid rgba(59,130,246,0.5);
+        }
+
+        .navbar-link.home-link::before {
+            content: "🏠";
+        }
+
+        .navbar-link.logout-link {
+            background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(220,38,38,0.3));
+            border: 1px solid rgba(239,68,68,0.5);
+        }
+
+        .navbar-link.logout-link:hover {
+            background: linear-gradient(135deg, rgba(239,68,68,0.5), rgba(220,38,38,0.5));
+            color: #fecaca;
+        }
+
+        .navbar-link.logout-link::before {
+            content: "🚪";
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .navbar-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .navbar-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .navbar-link {
+                font-size: 0.85rem;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="employee-header">
+    <div class="navbar-container">
+        <a href="/employee_home" class="navbar-logo">InsiderGaurd</a>
+        <nav class="navbar-links">
+            <a href="/employee_home" class="navbar-link home-link">Home</a>
+            <a href="/logout" class="navbar-link logout-link">Logout</a>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>
+

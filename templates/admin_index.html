@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Insider Threat Detection – Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background: radial-gradient(circle at top left, #1b5cff, #020617 55%, #000000 90%);
+            color: #e5e7eb;
+            display: flex;
+            min-height: 100vh;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* ===== SIDEBAR HEADER ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.96), rgba(15,23,42,0.96));
+            border-right: 1px solid rgba(59,130,246,0.7);
+            backdrop-filter: blur(18px);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(59,130,246,0.3);
+        }
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #22d3ee, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            box-shadow: 0 0 18px rgba(37,99,235,0.9);
+            font-size: 0.9rem;
+        }
+        .logo-text {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1.05rem;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        nav a {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            border: 1px solid transparent;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        nav a:hover {
+            background: rgba(56,189,248,0.12);
+            border-color: #38bdf8;
+            box-shadow: 0 0 14px rgba(56,189,248,0.5);
+            transform: translateX(3px);
+        }
+        nav a.active {
+            background: rgba(59,130,246,0.2);
+            border-color: #3b82f6;
+            color: #38bdf8;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(59,130,246,0.3);
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #38bdf8;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: block;
+            text-align: center;
+            width: 100%;
+        }
+        .btn-filled {
+            background: linear-gradient(135deg, #22d3ee, #0ea5e9, #6366f1);
+            color: #020617;
+            border: none;
+            box-shadow: 0 0 16px rgba(59,130,246,0.95);
+        }
+        .btn-filled:hover {
+            transform: translateY(-1px) scale(1.02);
+        }
+        .btn-logout {
+            background: linear-gradient(135deg, #ef4444, #dc2626, #991b1b);
+            color: #fff;
+            border: none;
+            box-shadow: 0 0 16px rgba(239,68,68,0.8);
+        }
+        .btn-logout:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 0 20px rgba(239,68,68,1);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-wrapper {
+            margin-left: 280px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            padding: 30px 7% 46px;
+            flex: 1;
+        }
+        section {
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(31,41,55,0.9);
+        }
+        section:last-of-type {
+            border-bottom: none;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .section-subtitle {
+            font-size: 0.95rem;
+            color: #cbd5f5;
+            max-width: 720px;
+            margin-bottom: 22px;
+        }
+
+        /* HERO SECTION */
+        .hero-layout {
+            display: grid;
+            grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr);
+            gap: 30px;
+            align-items: center;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(15,118,255,0.15);
+            border: 1px solid rgba(96,165,250,0.7);
+            font-size: 0.7rem;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 9px rgba(34,197,94,0.9);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        h1 {
+            font-size: clamp(2.2rem, 3.5vw, 3rem);
+            line-height: 1.1;
+            margin-bottom: 14px;
+        }
+        h1 span.gradient {
+            background: linear-gradient(120deg, #22d3ee, #6366f1, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-text {
+            color: #d1d5db;
+            font-size: 0.96rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .hero-note {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+        }
+
+        .hero-image-wrap {
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(59,130,246,0.9);
+            box-shadow: 0 0 25px rgba(59,130,246,1);
+        }
+        .hero-image-wrap img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            display: block;
+        }
+        .hero-image-caption {
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            background: linear-gradient(to right, rgba(15,23,42,0.96), rgba(30,64,175,0.96));
+            color: #e5e7eb;
+        }
+
+        /* FULL-WIDTH IMAGES SECTION */
+        .full-image-block {
+            margin: 26px 0 6px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(55,65,81,0.9);
+            box-shadow: 0 0 22px rgba(15,23,42,0.95);
+        }
+        .full-image-block img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            display: block;
+        }
+        .full-image-caption {
+            padding: 9px 13px 11px;
+            font-size: 0.84rem;
+            color: #e5e7eb;
+            background: rgba(15,23,42,0.97);
+        }
+
+        /* FEATURES GRID */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 16px;
+        }
+        .feature-card {
+            padding: 12px 13px 11px;
+            border-radius: 16px;
+            background: radial-gradient(circle at top, rgba(59,130,246,0.3), rgba(15,23,42,0.98));
+            border: 1px solid rgba(55,65,81,0.9);
+            box-shadow: 0 0 14px rgba(15,23,42,0.9);
+            font-size: 0.83rem;
+            transition: transform 0.25s;
+        }
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(59,130,246,0.7);
+        }
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+        .feature-chip {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(34,197,94,0.7);
+            background: rgba(22,163,74,0.15);
+            font-size: 0.7rem;
+            color: #bbf7d0;
+        }
+
+        /* MODULES / FLOW */
+        .modules-layout {
+            display: grid;
+            grid-template-columns: minmax(0,1.2fr) minmax(0,1.1fr);
+            gap: 28px;
+        }
+        .module-list {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+        .module-list li {
+            margin-bottom: 10px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: rgba(15,23,42,0.95);
+            border: 1px solid rgba(55,65,81,0.95);
+        }
+        .timeline {
+            border-left: 2px solid rgba(55,65,81,0.9);
+            padding-left: 14px;
+            font-size: 0.83rem;
+        }
+        .timeline-step {
+            margin-bottom: 14px;
+            position: relative;
+        }
+        .timeline-step::before {
+            content: "";
+            position: absolute;
+            left: -17px;
+            top: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 10px rgba(59,130,246,0.8);
+        }
+        .timeline-step strong {
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        /* ABSTRACT */
+        .abstract-box {
+            border-radius: 18px;
+            padding: 15px 16px 16px;
+            background: rgba(15,23,42,0.97);
+            border: 1px solid rgba(55,65,81,0.9);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-width: 950px;
+        }
+        .abstract-box span.highlight {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 14px 7% 20px;
+            background: radial-gradient(circle at bottom, rgba(15,23,42,0.98), #020617 85%);
+            border-top: 1px solid rgba(31,41,55,0.9);
+            font-size: 0.78rem;
+            color: #9ca3af;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .footer-links {
+            display: flex;
+            gap: 14px;
+        }
+        .footer-links a:hover {
+            color: #e5e7eb;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .sidebar {
+                width: 220px;
+            }
+            .main-wrapper {
+                margin-left: 220px;
+            }
+            .hero-layout {
+                grid-template-columns: 1fr;
+            }
+            .hero-image-wrap {
+                margin-top: 14px;
+            }
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0,1fr));
+            }
+            .modules-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid rgba(59,130,246,0.7);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            main {
+                padding-inline: 16px;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SIDEBAR HEADER ===== -->
+<aside class="sidebar">
+    <div class="logo-wrap">
+        <div class="logo-icon">AI</div>
+        <div class="logo-text">InsiderGuard</div>
+    </div>
+
+    <nav>
+        <a href="/admin_home" class="active">
+            <span class="nav-icon">🏠</span>
+            Home
+        </a>
+        <a href="/admin_manage_system">
+            <span class="nav-icon">⚙️</span>
+            Manage Systems
+        </a>
+        <a href="/admin_manage_employee">
+            <span class="nav-icon">👥</span>
+            Manage Employee
+        </a>
+        <a href="/admin_view_timeanomaly_alert">
+            <span class="nav-icon">⏰</span>
+            Time Anomaly Alert
+        </a>
+        <a href="/admin_view_userbehaviour_alert">
+            <span class="nav-icon">🚨</span>
+            User Behaviour Alert
+        </a>
+        <a href="#features">
+            <span class="nav-icon">⚡</span>
+            Features
+        </a>
+        <a href="#images">
+            <span class="nav-icon">🖼️</span>
+            Gallery
+        </a>
+        <a href="#modules">
+            <span class="nav-icon">🔧</span>
+            Modules
+        </a>
+        <a href="#about">
+            <span class="nav-icon">📖</span>
+            About
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout_view_admin" class="btn btn-logout">Logout</a>
+    </div>
+</aside>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<div class="main-wrapper">
+
+<!-- ===== MAIN CONTENT (SCROLLABLE) ===== -->
+<main id="dashboard">
+
+    <!-- HERO SECTION -->
+    <section>
+        <div class="hero-layout">
+            <div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    AI‑Powered Insider Threat Detection
+                </div>
+                <h1>
+                    Proactively detect insider threats with
+                    <span class="gradient">behavioral biometrics</span>.
+                </h1>
+                <p class="hero-text">
+                    Traditional security systems rely on static credentials and network monitoring, which often fail to detect subtle behavioral anomalies. This AI-powered system monitors keyboard typing patterns, mouse movements, and login/logout timings to identify unusual activity in real-time and alert administrators for timely intervention.
+                </p>
+                <div class="hero-cta">
+                    <a href="/admin_manage_system" class="btn btn-filled">Manage Systems</a>
+                    <a href="/admin_view_userbehaviour_alert" class="btn btn-filled">View Alerts</a>
+                </div>
+                <p class="hero-note">
+                    Comprehensive insider threat detection with behavioral analytics and facial recognition.
+                </p>
+            </div>
+
+            <div class="hero-image-wrap">
+                <!-- Cybersecurity monitoring image -->
+                <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1600&q=80"
+                     alt="Cybersecurity threat monitoring dashboard with analytics">
+                <div class="hero-image-caption">
+                    Real-time behavioral monitoring identifies anomalies before threats materialize.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features">
+        <h2 class="section-title">Key Features</h2>
+        <p class="section-subtitle">
+            Our system combines behavioral biometrics with strong authentication and continuous monitoring
+            to detect insider threats proactively while reducing false alerts.
+        </p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-title">Keyboard Pattern Analysis</div>
+                <p>
+                    Monitors typing speed, keystroke dynamics, and rhythm to create unique user profiles
+                    that detect account takeover or suspicious behavior changes.
+                </p>
+                <span class="feature-chip">Typing Dynamics</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">Mouse Movement Tracking</div>
+                <p>
+                    Analyzes cursor speed, direction, acceleration, and clicking patterns to identify
+                    atypical interactions that may indicate malicious activity.
+                </p>
+                <span class="feature-chip">Cursor Analytics</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">Login/Logout Time Analysis</div>
+                <p>
+                    Tracks access hours and session timings to detect unusual late-night activity,
+                    odd-hour logins, or abnormal session durations.
+                </p>
+                <span class="feature-chip">Temporal Patterns</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">Two‑Factor Authentication</div>
+                <p>
+                    Combines password verification with facial recognition to ensure only authorized
+                    personnel can access sensitive company resources.
+                </p>
+                <span class="feature-chip">Face + Password</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">Admin Monitoring Panel</div>
+                <p>
+                    Administrators can view real-time alerts, active window titles, user activity
+                    patterns, and risk scores from a centralized dashboard.
+                </p>
+                <span class="feature-chip">Central Control</span>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">Employee Portal</div>
+                <p>
+                    Secure registration and login for employees with transparent background monitoring
+                    that doesn't interrupt normal workflow.
+                </p>
+                <span class="feature-chip">User‑Friendly</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FULL-WIDTH IMAGES SECTION -->
+    <section id="images">
+        <h2 class="section-title">Visual Overview</h2>
+        <p class="section-subtitle">
+            Explore the visual elements of our insider threat detection system, from cybersecurity monitoring to behavioral biometrics and secure authentication.
+        </p>
+
+        <!-- Image 1: Cyber threat detection -->
+        <div class="full-image-block">
+            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1600&q=80"
+                 alt="Cybersecurity blue digital lock and code representing threat detection">
+        </div>
+        <div class="full-image-caption">
+            AI-powered threat detection continuously scans for behavioral anomalies and insider risks.
+        </div>
+
+        <!-- Image 2: Biometric facial recognition -->
+        <div class="full-image-block">
+            <img src="https://www.forensicscolleges.com/wp-content/uploads/2020/06/authentication-by-facial-recognition-concept-biometric-security-picture-id1168365129-2.jpg"
+                 alt="Biometric facial recognition authentication interface">
+        </div>
+        <div class="full-image-caption">
+            Two-step authentication with facial recognition ensures secure access to company resources.
+        </div>
+
+        <!-- Image 3: Secure workspace monitoring -->
+        <div class="full-image-block">
+            <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1600&q=80"
+                 alt="Secure modern office workspace with technology">
+        </div>
+        <div class="full-image-caption">
+            Continuous behavioral monitoring in secure work environments detects threats proactively.
+        </div>
+
+        <!-- Image 4: Data analytics dashboard -->
+        <div class="full-image-block">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=80"
+                 alt="Analytics dashboard with charts and data visualization">
+        </div>
+        <div class="full-image-caption">
+            Real-time analytics dashboard displays behavioral patterns, alerts, and risk scores.
+        </div>
+    </section>
+
+    <!-- MODULES & FLOW SECTION -->
+    <section id="modules">
+        <h2 class="section-title">System Architecture & Workflow</h2>
+        <p class="section-subtitle">
+            The modular architecture separates data collection, AI analysis, authentication, and user
+            interfaces for scalable deployment across organizations.
+        </p>
+
+        <div class="modules-layout">
+            <div>
+                <ul class="module-list">
+                    <li>
+                        <strong>Employee Registration & Login Module</strong><br>
+                        Secure user registration with two-step authentication combining password and
+                        facial recognition for authorized access.
+                    </li>
+                    <li>
+                        <strong>Behavioral Data Capture Service</strong><br>
+                        Real-time collection of keyboard typing patterns, mouse movements, and active
+                        window titles from employee workstations.
+                    </li>
+                    <li>
+                        <strong>AI Analytics Engine</strong><br>
+                        Machine learning models analyze behavioral patterns, establish baselines, and
+                        detect deviations indicating potential insider threats.
+                    </li>
+                    <li>
+                        <strong>Admin Monitoring Dashboard</strong><br>
+                        Centralized interface displaying real-time alerts, risk scores, user activity
+                        timelines, and active window monitoring.
+                    </li>
+                    <li>
+                        <strong>Alert & Response Module</strong><br>
+                        Automated notification system alerts administrators when suspicious behavior
+                        is detected for immediate intervention.
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <div class="timeline">
+                    <div class="timeline-step">
+                        <strong>1. Secure Authentication</strong>
+                        User enters credentials and completes facial recognition verification before accessing the system.
+                    </div>
+                    <div class="timeline-step">
+                        <strong>2. Behavioral Data Collection</strong>
+                        Keyboard patterns, mouse movements, and window activity are captured in real-time during the session.
+                    </div>
+                    <div class="timeline-step">
+                        <strong>3. AI Pattern Analysis</strong>
+                        Machine learning engine compares live behavior against established user baseline to compute risk score.
+                    </div>
+                    <div class="timeline-step">
+                        <strong>4. Anomaly Detection</strong>
+                        System identifies unusual activity such as atypical typing patterns or odd-hour access.
+                    </div>
+                    <div class="timeline-step">
+                        <strong>5. Alert Generation</strong>
+                        When risk threshold is exceeded, administrators receive immediate alerts via the monitoring dashboard.
+                    </div>
+                    <div class="timeline-step">
+                        <strong>6. Timely Intervention</strong>
+                        Security team investigates alerts and takes appropriate action to mitigate insider threats.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABSTRACT / ABOUT SECTION -->
+    <section id="about">
+        <h2 class="section-title">Project Abstract</h2>
+        <div class="abstract-box">
+            <p>
+                With the growing sophistication of cyber threats, organizations face not only external
+                attacks but also <span class="highlight">insider threats</span>—malicious activities
+                carried out by employees or trusted users. Traditional security systems rely on static
+                credentials and network monitoring, which are often insufficient to detect subtle
+                behavioral anomalies.
+            </p>
+            <br>
+            <p>
+                This project proposes an <span class="highlight">AI-powered insider threat detection
+                system</span> that monitors users' behavioral biometrics, including keyboard typing
+                patterns, mouse movements, and login/logout timings. By analyzing these behavioral
+                patterns in real-time, the system can identify unusual activity, such as atypical
+                mouse/keyboard interactions or access at odd hours, and alert administrators for timely
+                intervention.
+            </p>
+            <br>
+            <p>
+                The system includes a secure <span class="highlight">two-step authentication process</span>
+                combining password verification and facial recognition, ensuring that only authorized
+                personnel can access company resources. It provides separate modules for administrators—who
+                can monitor alerts, active window titles, and user activity patterns—and employees, who can
+                register, log in, and use the system securely.
+            </p>
+            <br>
+            <p>
+                This approach <span class="highlight">enhances organizational security</span> by detecting
+                insider threats proactively, reducing false alerts, and providing a user-friendly, scalable
+                solution for continuous monitoring.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div>
+        © 2025 InsiderGuard – AI-Powered Insider Threat Detection System
+    </div>
+    <div class="footer-links">
+        <a href="/admin_home">Dashboard</a>
+        <a href="/admin_manage_employee">Employees</a>
+        <a href="/logout_view_admin">Logout</a>
+    </div>
+</footer>
+
+</div><!-- end main-wrapper -->
+
+</body>
+</html>

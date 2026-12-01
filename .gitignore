@@ -1,0 +1,9 @@
+media/
+face_train/
+face_embeddings/
+.idea/
+__pycache__/
+*.pkl
+*.npy
+.env
+*.sqlite3
